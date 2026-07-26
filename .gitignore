@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-typecheck/
+.fotohub/
+*.log
+.env
+coverage/

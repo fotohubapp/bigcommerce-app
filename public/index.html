@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>FOTOhub AI for BigCommerce</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Icon sprite: 24x24 viewBox, stroke 1.5, currentColor.              -->
+  <!-- ------------------------------------------------------------------ -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+      <symbol id="i-image-off" viewBox="0 0 24 24"><path d="M21 15l-5-5-3.5 3.5"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18"/></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></symbol>
+      <symbol id="i-jobs" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></symbol>
+      <symbol id="i-drafts" viewBox="0 0 24 24"><path d="M9 11l3 3 9-9"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+      <symbol id="i-presets" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></symbol>
+      <symbol id="i-mcp" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6"/><path d="M3 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L21 8"/><path d="M20.5 15a9 9 0 0 1-14.9 3.4L3 16"/></symbol>
+      <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></symbol>
+      <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 6V4a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+      <symbol id="i-credits" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19.5C5.5 19.5 1.5 12 1.5 12a18.6 18.6 0 0 1 5-5.9"/><path d="M9.9 4.7A9.6 9.6 0 0 1 12 4.5c6.5 0 10.5 7.5 10.5 7.5a18.7 18.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></symbol>
+      <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/><path d="M8.1 8.1L12 12"/></symbol>
+      <symbol id="i-upscale" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-recolor" viewBox="0 0 24 24"><path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></symbol>
+      <symbol id="i-package" viewBox="0 0 24 24"><path d="M16.5 9.4L7.5 4.2"/><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7l8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-6h15L21 9"/><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 21v-8h6v8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M8 14h8"/></symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M8 12L5 9v6z"/><path d="M16 12l3-3v6z"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="M4 17l3 3 3-3"/><path d="M17 20V4"/><path d="M14 7l3-3 3 3"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- App header                                                         -->
+  <!-- ------------------------------------------------------------------ -->
+  <header class="app-header">
+    <button type="button" class="icon-btn nav-toggle" id="nav-toggle"
+            aria-controls="app-nav" aria-expanded="false" data-i18n-aria="nav_open_menu">
+      <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+    </button>
+
+    <a class="brand" href="#/dashboard">
+      <svg class="brand-logo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+        <rect x="1.25" y="1.25" width="25.5" height="25.5" rx="6" class="brand-logo-plate"/>
+        <path d="M9.5 20V8.5h9" class="brand-logo-glyph"/>
+        <path d="M9.5 14.25h6.5" class="brand-logo-glyph"/>
+        <circle cx="18.5" cy="18" r="2.25" class="brand-logo-dot"/>
+      </svg>
+      <span class="brand-name">
+        <span class="brand-word">FOTOhub</span><span class="brand-suffix">AI</span>
+      </span>
+    </a>
+
+    <span class="header-divider" aria-hidden="true"></span>
+
+    <div class="header-store" id="header-store" hidden>
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-store"/></svg>
+      <span class="header-store-name" id="header-store-name"></span>
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <a class="credits-pill" id="credits-pill" href="https://fotohub.app/dashboard/billing"
+       target="_blank" rel="noopener noreferrer">
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-credits"/></svg>
+      <span class="credits-value" id="credits-value">—</span>
+      <span class="credits-label" data-i18n="credits_title">Credits</span>
+    </a>
+
+    <label class="lang-picker">
+      <span class="sr-only" data-i18n="common_language">Language</span>
+      <select id="lang-select" class="lang-select">
+        <option value="en">EN</option>
+        <option value="pl">PL</option>
+      </select>
+    </label>
+
+    <button type="button" class="icon-btn" data-action="open-shortcuts" data-i18n-aria="drafts_shortcuts">
+      <svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+    </button>
+    <a class="icon-btn" href="https://docs.fotohub.app" target="_blank" rel="noopener noreferrer"
+       data-i18n-aria="common_help">
+      <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>
+    </a>
+    <a class="icon-btn" href="#/settings" data-i18n-aria="common_settings">
+      <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+    </a>
+  </header>
+
+  <div class="banner banner-warning" id="low-balance-banner" role="status" hidden>
+    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-warning"/></svg>
+    <span data-i18n="credits_low"></span>
+    <a class="banner-link" href="https://fotohub.app/dashboard/billing" target="_blank" rel="noopener noreferrer"
+       data-i18n="generate_topup">Top up credits</a>
+    <button type="button" class="icon-btn icon-btn-quiet banner-close" data-action="dismiss-low-balance"
+            data-i18n-aria="common_dismiss">
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+
+  <div class="app-body">
+    <!-- ---------------------------------------------------------------- -->
+    <!-- Sidebar navigation                                               -->
+    <!-- ---------------------------------------------------------------- -->
+    <nav class="app-nav" id="app-nav" aria-label="Primary">
+      <div class="nav-head">
+        <span class="nav-head-title" data-i18n="app_short">FOTOhub AI</span>
+        <button type="button" class="icon-btn nav-close" data-action="close-nav" data-i18n-aria="nav_close_menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <ul class="nav-list">
+        <li>
+          <a class="nav-item" href="#/dashboard" data-route="dashboard">
+            <svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>
+            <span data-i18n="nav_dashboard">Dashboard</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="nav-group" data-i18n="nav_section_create">Create</p>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-item" href="#/photos" data-route="photos">
+            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+            <span data-i18n="nav_photos">Product photos</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" href="#/descriptions" data-route="descriptions">
+            <svg class="icon" aria-hidden="true"><use href="#i-text"/></svg>
+            <span data-i18n="nav_descriptions">Descriptions</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="nav-group" data-i18n="nav_section_review">Review</p>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-item" href="#/jobs" data-route="jobs">
+            <svg class="icon" aria-hidden="true"><use href="#i-jobs"/></svg>
+            <span data-i18n="nav_jobs">Jobs</span>
+            <span class="nav-badge" id="nav-badge-jobs" hidden></span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" href="#/drafts" data-route="drafts">
+            <svg class="icon" aria-hidden="true"><use href="#i-drafts"/></svg>
+            <span data-i18n="nav_drafts">Drafts</span>
+            <span class="nav-badge" id="nav-badge-drafts" hidden></span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="nav-group" data-i18n="nav_section_configure">Configure</p>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-item" href="#/presets" data-route="presets">
+            <svg class="icon" aria-hidden="true"><use href="#i-presets"/></svg>
+            <span data-i18n="nav_presets">Presets</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" href="#/settings" data-route="settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+            <span data-i18n="nav_settings">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" href="#/mcp" data-route="mcp">
+            <svg class="icon" aria-hidden="true"><use href="#i-mcp"/></svg>
+            <span data-i18n="nav_mcp">AI Assistant (MCP)</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-foot">
+        <div class="nav-conn" id="nav-conn">
+          <span class="dot dot-idle" id="nav-conn-dot" aria-hidden="true"></span>
+          <span id="nav-conn-text" data-i18n="settings_not_configured">Not set</span>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-scrim" id="nav-scrim" hidden></div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- Main content                                                     -->
+    <!-- ---------------------------------------------------------------- -->
+    <main class="app-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol id="breadcrumbs" class="breadcrumb-list"></ol>
+      </nav>
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-sub" id="page-sub"></p>
+        </div>
+        <div class="page-actions" id="page-actions"></div>
+      </div>
+
+      <!-- Dashboard ---------------------------------------------------- -->
+      <section class="view" id="view-dashboard" aria-labelledby="page-title" hidden>
+        <div id="dash-checklist"></div>
+        <div class="stat-grid" id="dash-stats"></div>
+        <section class="panel">
+          <header class="panel-head">
+            <h2 class="panel-title" data-i18n="dash_recent_jobs">Recent jobs</h2>
+            <a class="btn btn-quiet btn-sm" href="#/jobs" data-i18n="dash_view_all_jobs">View all jobs</a>
+          </header>
+          <div id="dash-jobs"></div>
+        </section>
+      </section>
+
+      <!-- Batch wizard (photos + descriptions) ------------------------- -->
+      <section class="view" id="view-batch" aria-labelledby="page-title" hidden>
+        <ol class="steps" id="wiz-steps" aria-label="Progress"></ol>
+
+        <div class="wizard-layout">
+          <div class="wizard-main">
+            <!-- Step 1: products -->
+            <div class="wizard-step" id="step-products" hidden>
+              <form class="filterbar" id="product-filters" autocomplete="off">
+                <div class="field field-search">
+                  <label class="field-label" for="f-keyword" data-i18n="products_search_label">Search</label>
+                  <div class="input-icon">
+                    <svg class="icon icon-sm input-icon-glyph" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input class="input" type="search" id="f-keyword" name="keyword"
+                           data-i18n-ph="products_search" placeholder="Search products…" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="f-category" data-i18n="products_filter_category">Category</label>
+                  <select class="input" id="f-category" name="category">
+                    <option value="" data-i18n="products_filter_all_categories">All categories</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="f-availability" data-i18n="products_filter_availability">Availability</label>
+                  <select class="input" id="f-availability" name="availability">
+                    <option value="" data-i18n="products_filter_any_availability">Any availability</option>
+                    <option value="available" data-i18n="availability_available">Available</option>
+                    <option value="disabled" data-i18n="availability_disabled">Disabled</option>
+                    <option value="preorder" data-i18n="availability_preorder">Pre-order</option>
+                  </select>
+                </div>
+                <div class="field field-narrow">
+                  <label class="field-label" for="f-price-min" data-i18n="products_filter_price_min">Min price</label>
+                  <input class="input" type="number" id="f-price-min" name="price_min" min="0" step="0.01" inputmode="decimal" />
+                </div>
+                <div class="field field-narrow">
+                  <label class="field-label" for="f-price-max" data-i18n="products_filter_price_max">Max price</label>
+                  <input class="input" type="number" id="f-price-max" name="price_max" min="0" step="0.01" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="f-sort" data-i18n="products_filter_sort">Sort</label>
+                  <select class="input" id="f-sort" name="sort">
+                    <option value="name:asc" data-i18n="products_sort_name_asc">Name A–Z</option>
+                    <option value="name:desc" data-i18n="products_sort_name_desc">Name Z–A</option>
+                    <option value="price:asc" data-i18n="products_sort_price_asc">Price low to high</option>
+                    <option value="price:desc" data-i18n="products_sort_price_desc">Price high to low</option>
+                    <option value="date_modified:desc" data-i18n="products_sort_modified_desc">Recently modified</option>
+                    <option value="id:asc" data-i18n="products_sort_id_asc">Oldest first</option>
+                  </select>
+                </div>
+                <div class="filterbar-toggles">
+                  <label class="check">
+                    <input type="checkbox" id="f-missing-desc" name="missing_description" />
+                    <span data-i18n="products_filter_missing_desc">Missing description</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" id="f-single-image" name="single_image" />
+                    <span data-i18n="products_filter_single_image">One image or fewer</span>
+                  </label>
+                  <button type="button" class="btn btn-quiet btn-sm" data-action="reset-filters">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"/></svg>
+                    <span data-i18n="products_filter_reset">Clear filters</span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="bulkbar" id="bulkbar" hidden role="status">
+                <span class="bulkbar-count"><strong id="bulk-count">0</strong>
+                  <span data-i18n="products_selected">selected</span></span>
+                <button type="button" class="btn btn-quiet btn-sm" data-action="select-all-matching" id="btn-select-matching"></button>
+                <button type="button" class="btn btn-quiet btn-sm" data-action="clear-selection">
+                  <span data-i18n="products_clear_selection">Clear selection</span>
+                </button>
+                <span class="bulkbar-spacer"></span>
+                <button type="button" class="btn btn-primary btn-sm" data-action="wizard-next">
+                  <span data-i18n="products_continue">Continue</span>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </button>
+              </div>
+
+              <div class="panel panel-flush">
+                <div class="table-scroll" id="product-table-scroll">
+                  <table class="data-table" id="product-table">
+                    <thead>
+                      <tr>
+                        <th class="col-check" scope="col">
+                          <label class="check check-bare">
+                            <input type="checkbox" id="select-page" data-i18n-aria="products_select_all_page" />
+                          </label>
+                        </th>
+                        <th class="col-thumb" scope="col"><span class="sr-only" data-i18n="products_col_thumb">Image</span></th>
+                        <th scope="col" data-i18n="products_col_product">Product</th>
+                        <th scope="col" data-i18n="products_col_sku">SKU</th>
+                        <th scope="col" data-i18n="products_col_category">Category</th>
+                        <th class="col-num" scope="col" data-i18n="products_col_price">Price</th>
+                        <th class="col-num" scope="col" data-i18n="products_col_images">Images</th>
+                        <th scope="col" data-i18n="products_col_desc">Description</th>
+                        <th scope="col" data-i18n="products_col_availability">Availability</th>
+                      </tr>
+                    </thead>
+                    <tbody id="product-rows"></tbody>
+                  </table>
+                </div>
+                <div class="pager" id="product-pager" hidden>
+                  <label class="pager-size">
+                    <span data-i18n="products_page_size">Rows per page</span>
+                    <select class="input input-sm" id="f-limit" name="limit">
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                      <option value="250">250</option>
+                    </select>
+                  </label>
+                  <span class="pager-spacer"></span>
+                  <span class="pager-info" id="pager-info"></span>
+                  <button type="button" class="icon-btn icon-btn-bordered" id="btn-prev"
+                          data-action="page-prev" data-i18n-aria="products_prev">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn icon-btn-bordered" id="btn-next"
+                          data-action="page-next" data-i18n-aria="products_next">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: operation -->
+            <div class="wizard-step" id="step-operation" hidden>
+              <fieldset class="radio-cards" id="kind-cards">
+                <legend class="sr-only" data-i18n="generate_kind">Operation</legend>
+              </fieldset>
+            </div>
+
+            <!-- Step 3: preset + model -->
+            <div class="wizard-step" id="step-style" hidden>
+              <section class="panel">
+                <header class="panel-head">
+                  <h2 class="panel-title" data-i18n="presets_title">Preset gallery</h2>
+                  <p class="panel-sub" data-i18n="presets_subtitle"></p>
+                </header>
+                <div class="tabs" id="wiz-preset-tabs" role="tablist"></div>
+                <div class="preset-grid" id="wiz-preset-grid"></div>
+              </section>
+              <section class="panel" id="wiz-model-panel">
+                <header class="panel-head">
+                  <h2 class="panel-title" data-i18n="generate_model">Image model</h2>
+                </header>
+                <fieldset class="radio-rows" id="model-rows">
+                  <legend class="sr-only" data-i18n="generate_model">Image model</legend>
+                </fieldset>
+              </section>
+            </div>
+
+            <!-- Step 4: options -->
+            <div class="wizard-step" id="step-options" hidden>
+              <section class="panel">
+                <header class="panel-head">
+                  <h2 class="panel-title" data-i18n="generate_step_options">Options</h2>
+                </header>
+                <div class="form-grid" id="option-fields"></div>
+              </section>
+            </div>
+
+            <!-- Step 5: review -->
+            <div class="wizard-step" id="step-review" hidden>
+              <section class="panel">
+                <header class="panel-head">
+                  <h2 class="panel-title" data-i18n="generate_step_review">Review</h2>
+                </header>
+                <dl class="summary" id="review-summary"></dl>
+              </section>
+              <div class="callout callout-info">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+                <p data-i18n="drafts_note"></p>
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <button type="button" class="btn" id="wiz-back" data-action="wizard-back">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                <span data-i18n="generate_back">Back</span>
+              </button>
+              <span class="wizard-nav-spacer"></span>
+              <span class="wizard-step-label" id="wiz-step-label"></span>
+              <button type="button" class="btn btn-primary" id="wiz-next" data-action="wizard-next">
+                <span data-i18n="generate_next">Next</span>
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </button>
+              <button type="button" class="btn btn-primary" id="wiz-submit" data-action="wizard-submit" hidden>
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-play"/></svg>
+                <span data-i18n="generate_submit">Start job</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pinned cost panel -->
+          <aside class="cost-panel" id="cost-panel" aria-live="polite">
+            <h2 class="cost-title" data-i18n="generate_cost_title">Estimated cost</h2>
+            <dl class="cost-rows">
+              <div class="cost-row">
+                <dt data-i18n="generate_review_products">Products</dt>
+                <dd id="cost-items">0</dd>
+              </div>
+              <div class="cost-row">
+                <dt data-i18n="generate_cost_per_item">Per product</dt>
+                <dd id="cost-per-item">—</dd>
+              </div>
+              <div class="cost-row cost-row-total">
+                <dt data-i18n="generate_cost_total">Total</dt>
+                <dd id="cost-total">—</dd>
+              </div>
+              <div class="cost-row">
+                <dt data-i18n="generate_cost_balance">Balance after</dt>
+                <dd id="cost-after">—</dd>
+              </div>
+            </dl>
+            <div class="cost-state" id="cost-state"></div>
+            <a class="btn btn-warning btn-block" id="cost-topup" hidden
+               href="https://fotohub.app/dashboard/billing" target="_blank" rel="noopener noreferrer">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+              <span data-i18n="generate_topup">Top up credits</span>
+            </a>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Presets ------------------------------------------------------ -->
+      <section class="view" id="view-presets" aria-labelledby="page-title" hidden>
+        <div class="tabs" id="preset-tabs" role="tablist"></div>
+        <div class="preset-grid" id="preset-grid"></div>
+      </section>
+
+      <!-- Jobs --------------------------------------------------------- -->
+      <section class="view" id="view-jobs" aria-labelledby="page-title" hidden>
+        <div id="jobs-list-wrap">
+          <div class="panel panel-flush">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="jobs_col_operation">Operation</th>
+                    <th scope="col" data-i18n="jobs_col_job">Job</th>
+                    <th scope="col" data-i18n="jobs_status">Status</th>
+                    <th scope="col" data-i18n="jobs_progress">Progress</th>
+                    <th class="col-num" scope="col" data-i18n="jobs_credits">Credits</th>
+                    <th scope="col" data-i18n="jobs_col_created">Submitted</th>
+                    <th class="col-action" scope="col"><span class="sr-only" data-i18n="jobs_open">Open job</span></th>
+                  </tr>
+                </thead>
+                <tbody id="job-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="job-detail-wrap" hidden>
+          <button type="button" class="btn btn-quiet btn-sm back-link" data-action="jobs-back">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+            <span data-i18n="jobs_back_to_list">All jobs</span>
+          </button>
+          <section class="panel">
+            <header class="panel-head panel-head-wrap">
+              <div>
+                <h2 class="panel-title" id="jd-kind"></h2>
+                <p class="panel-sub mono" id="jd-id"></p>
+              </div>
+              <div class="job-actions">
+                <span class="chip" id="jd-status"></span>
+                <button type="button" class="btn btn-sm" data-action="job-retry">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+                  <span data-i18n="jobs_retry_failed">Retry failed only</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-danger-quiet" data-action="job-cancel">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"/></svg>
+                  <span data-i18n="jobs_cancel">Cancel job</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" data-action="job-collect">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-drafts"/></svg>
+                  <span data-i18n="jobs_collect_drafts">Collect results as drafts</span>
+                </button>
+              </div>
+            </header>
+            <div class="progress-block">
+              <div class="progress" role="progressbar" id="jd-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="progress-fill" id="jd-progress-fill"></span>
+              </div>
+              <div class="progress-meta">
+                <span id="jd-progress-text"></span>
+                <span id="jd-credits"></span>
+              </div>
+            </div>
+            <div class="callout callout-warning" id="jd-awaiting" hidden>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-warning"/></svg>
+              <p data-i18n="jobs_awaiting_credits"></p>
+            </div>
+          </section>
+
+          <section class="panel panel-flush">
+            <header class="panel-head">
+              <h2 class="panel-title" data-i18n="jobs_items_title">Items</h2>
+              <label class="inline-field">
+                <span data-i18n="jobs_filter_status">Item status</span>
+                <select class="input input-sm" id="jd-item-filter">
+                  <option value="" data-i18n="jobs_filter_all">All items</option>
+                  <option value="queued" data-i18n="status_queued">Queued</option>
+                  <option value="processing" data-i18n="status_processing">Processing</option>
+                  <option value="completed" data-i18n="status_completed">Completed</option>
+                  <option value="failed" data-i18n="status_failed">Failed</option>
+                  <option value="cancelled" data-i18n="status_cancelled">Cancelled</option>
+                </select>
+              </label>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="jobs_item_status">Item status</th>
+                    <th scope="col" data-i18n="products_col_sku">SKU</th>
+                    <th scope="col" data-i18n="jobs_result">Result</th>
+                    <th scope="col" data-i18n="jobs_item_error">Error</th>
+                    <th class="col-num" scope="col" data-i18n="jobs_credits">Credits</th>
+                  </tr>
+                </thead>
+                <tbody id="jd-items"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="jd-pager" hidden>
+              <span class="pager-spacer"></span>
+              <span class="pager-info" id="jd-pager-info"></span>
+              <button type="button" class="icon-btn icon-btn-bordered" data-action="items-prev" data-i18n-aria="products_prev">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+              </button>
+              <button type="button" class="icon-btn icon-btn-bordered" data-action="items-next" data-i18n-aria="products_next">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Drafts ------------------------------------------------------- -->
+      <section class="view" id="view-drafts" aria-labelledby="page-title" hidden>
+        <div class="callout callout-info">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p data-i18n="drafts_note"></p>
+        </div>
+        <div class="split">
+          <div class="split-list">
+            <div class="tabs tabs-compact" id="draft-tabs" role="tablist"></div>
+            <ul class="draft-list" id="draft-list"></ul>
+          </div>
+          <div class="split-detail" id="draft-detail"></div>
+        </div>
+      </section>
+
+      <!-- Settings ----------------------------------------------------- -->
+      <section class="view" id="view-settings" aria-labelledby="page-title" hidden>
+        <form class="panel" id="form-connection" autocomplete="off" novalidate>
+          <header class="panel-head">
+            <h2 class="panel-title" data-i18n="settings_section_store">Store connection</h2>
+          </header>
+          <div class="form-grid">
+            <div class="field" data-field="api_key">
+              <label class="field-label" for="s-api-key" data-i18n="connect_api_key">FOTOhub API key</label>
+              <div class="input-reveal">
+                <input class="input mono" type="password" id="s-api-key" name="api_key"
+                       placeholder="fh_live_…" autocomplete="off" spellcheck="false"
+                       aria-describedby="help-api-key err-api-key" />
+                <button type="button" class="icon-btn icon-btn-inset" data-action="toggle-reveal"
+                        data-target="s-api-key" data-i18n-aria="settings_reveal">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg>
+                </button>
+              </div>
+              <p class="field-help" id="help-api-key" data-i18n="settings_api_key_help"></p>
+              <p class="field-error" id="err-api-key" hidden></p>
+            </div>
+            <div class="field" data-field="store_hash">
+              <label class="field-label" for="s-store-hash" data-i18n="connect_store_hash">BigCommerce store hash</label>
+              <input class="input mono" type="text" id="s-store-hash" name="store_hash"
+                     placeholder="abc123xyz" autocomplete="off" spellcheck="false"
+                     aria-describedby="help-store-hash err-store-hash" />
+              <p class="field-help" id="help-store-hash" data-i18n="settings_store_hash_help"></p>
+              <p class="field-error" id="err-store-hash" hidden></p>
+            </div>
+            <div class="field" data-field="access_token">
+              <label class="field-label" for="s-access-token" data-i18n="connect_access_token">BigCommerce access token</label>
+              <div class="input-reveal">
+                <input class="input mono" type="password" id="s-access-token" name="access_token"
+                       autocomplete="off" spellcheck="false" aria-describedby="help-access-token err-access-token" />
+                <button type="button" class="icon-btn icon-btn-inset" data-action="toggle-reveal"
+                        data-target="s-access-token" data-i18n-aria="settings_reveal">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg>
+                </button>
+              </div>
+              <p class="field-help" id="help-access-token" data-i18n="settings_token_help"></p>
+              <p class="field-error" id="err-access-token" hidden></p>
+            </div>
+            <div class="field" data-field="store_name">
+              <label class="field-label" for="s-store-name" data-i18n="connect_store_name">Store name</label>
+              <input class="input" type="text" id="s-store-name" name="store_name" maxlength="120" />
+              <p class="field-help" data-i18n="settings_store_name_help"></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" data-action="validate-connection">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+              <span data-i18n="settings_validate">Validate</span>
+            </button>
+            <button type="submit" class="btn btn-primary" data-i18n="connect_button">Validate &amp; connect</button>
+            <span class="form-actions-spacer"></span>
+            <button type="button" class="btn btn-danger-quiet" data-action="disconnect" id="btn-disconnect" hidden>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>
+              <span data-i18n="connect_disconnect">Disconnect</span>
+            </button>
+          </div>
+          <div class="validation-list" id="validation-list" hidden></div>
+        </form>
+
+        <form class="panel" id="form-defaults" autocomplete="off">
+          <header class="panel-head">
+            <h2 class="panel-title" data-i18n="settings_section_defaults">Generation defaults</h2>
+          </header>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="s-model" data-i18n="settings_default_model">Default image model</label>
+              <select class="input" id="s-model" name="default_model"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="s-preset" data-i18n="settings_default_preset">Default preset</label>
+              <select class="input" id="s-preset" name="default_preset_slug">
+                <option value="" data-i18n="common_none">None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="s-tone" data-i18n="settings_default_tone">Default tone</label>
+              <select class="input" id="s-tone" name="default_tone"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="s-language" data-i18n="settings_default_language">Default copy language</label>
+              <select class="input" id="s-language" name="default_language">
+                <option value="en">English</option>
+                <option value="pl">Polski</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="s-page-size" data-i18n="settings_page_size">Products per page</label>
+              <select class="input" id="s-page-size" name="page_size">
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="field field-wide">
+              <label class="switch">
+                <input type="checkbox" id="s-auto-alt" name="auto_alt_text" />
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                <span class="switch-label" data-i18n="settings_auto_alt">Generate alt text with every image batch</span>
+              </label>
+              <p class="field-help" data-i18n="settings_auto_alt_help"></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" data-i18n="settings_save">Save changes</button>
+          </div>
+        </form>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h2 class="panel-title" data-i18n="settings_section_health">Connection health</h2>
+            <button type="button" class="btn btn-sm" data-action="run-health">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <span data-i18n="settings_health_run">Run health check</span>
+            </button>
+          </header>
+          <div id="health-panel"></div>
+        </section>
+      </section>
+
+      <!-- MCP --------------------------------------------------------- -->
+      <section class="view" id="view-mcp" aria-labelledby="page-title" hidden>
+        <div class="mcp-layout">
+          <section class="panel">
+            <header class="panel-head">
+              <h2 class="panel-title" data-i18n="mcp_step2">Add this to your assistant's MCP configuration:</h2>
+            </header>
+            <div class="tabs tabs-compact" id="mcp-tabs" role="tablist">
+              <button type="button" class="tab" role="tab" data-mcp-tab="claude" data-i18n="mcp_tab_claude">Claude Desktop</button>
+              <button type="button" class="tab" role="tab" data-mcp-tab="cursor" data-i18n="mcp_tab_cursor">Cursor</button>
+            </div>
+            <p class="code-path"><span data-i18n="mcp_config_path">Config file</span>:
+              <code class="mono" id="mcp-path"></code></p>
+            <div class="code-block">
+              <button type="button" class="btn btn-sm code-copy" data-action="copy-mcp">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"/></svg>
+                <span data-i18n="mcp_copy">Copy config</span>
+              </button>
+              <pre class="code" id="mcp-snippet" tabindex="0"></pre>
+            </div>
+            <p class="field-help" data-i18n="mcp_key_placeholder"></p>
+          </section>
+          <aside class="panel">
+            <header class="panel-head">
+              <h2 class="panel-title" data-i18n="mcp_what_title">What you can ask for</h2>
+            </header>
+            <p class="prose" data-i18n="mcp_intro"></p>
+            <ul class="tick-list">
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="mcp_what_1"></span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="mcp_what_2"></span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="mcp_what_3"></span></li>
+            </ul>
+            <dl class="summary" id="mcp-facts"></dl>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-region" id="toasts" role="region" aria-label="Notifications"></div>
+
+  <!-- Generic dialog -->
+  <div class="modal-scrim" id="modal-scrim" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+         aria-describedby="modal-body">
+      <header class="modal-head">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="icon-btn" data-action="modal-close" data-i18n-aria="common_close">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+      <footer class="modal-foot" id="modal-foot"></footer>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "name": "@fotohub/bigcommerce",
+  "version": "1.2.0",
+  "description": "FOTOhub AI integration for BigCommerce — bulk product photo generation, background removal, AI copywriting, scheduled jobs, draft-first review workflow, backed by FOTOhub commerce-bridge",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist dist-typecheck",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "start": "node dist/server.js",
+    "dev": "tsc --watch",
+    "verify": "npm run typecheck && npm run test",
+    "prepublishOnly": "npm run clean && npm run verify && npm run build"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0",
+    "vitest": "^3.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fotohubapp/bigcommerce-app.git"
+  },
+  "keywords": [
+    "bigcommerce",
+    "fotohub",
+    "ai",
+    "product-photos",
+    "image-generation",
+    "background-removal",
+    "ai-copywriting",
+    "seo",
+    "e-commerce",
+    "alt-text",
+    "upscale",
+    "json-ld",
+    "bulk-edit",
+    "product-feed"
+  ],
+  "files": [
+    "dist",
+    "public",
+    "README.md",
+    "LICENSE"
+  ]
+}
