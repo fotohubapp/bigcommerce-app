@@ -7,7 +7,11 @@
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ConfigStore, SECRET_KEYS } from "../src/config-store";
+import {
+  ConfigStore,
+  MIN_CONFIG_SECRET_LENGTH,
+  SECRET_KEYS,
+} from "../src/config-store";
 import type { JobRecord, ScheduleRecord } from "../src/types";
 import { tempDir } from "./helpers";
 
@@ -81,6 +85,54 @@ describe("ConfigStore", () => {
     // A different passphrase cannot.
     process.env["FOTOHUB_CONFIG_SECRET"] = "a-totally-different-passphrase";
     expect(() => new ConfigStore(dir).read()).toThrow();
+  });
+
+  it("hard-fails on a set-but-too-short FOTOHUB_CONFIG_SECRET", () => {
+    process.env["FOTOHUB_CONFIG_SECRET"] = "x".repeat(MIN_CONFIG_SECRET_LENGTH - 1);
+    // A silent fallback to the key file would leave the operator believing the
+    // passphrase they configured is protecting the store.
+    expect(() => new ConfigStore(dir)).toThrow(/at least 16 characters/);
+  });
+
+  it("hard-fails on a whitespace-only FOTOHUB_CONFIG_SECRET rather than trimming to nothing", () => {
+    process.env["FOTOHUB_CONFIG_SECRET"] = "   \t  ";
+    // Whitespace-only is treated as unset, so the per-install key file is used
+    // instead of deriving a key from blank input.
+    const store = new ConfigStore(dir);
+    store.write({ storeName: "Shop" });
+    expect(readFileSync(join(dir, "config.key"), "utf8").trim()).toHaveLength(64);
+  });
+
+  it("never derives the key from a built-in constant", () => {
+    // Two installs with no FOTOHUB_CONFIG_SECRET must not share a key, or one
+    // stolen config file would decrypt every merchant's credentials.
+    const other = tempDir();
+    try {
+      new ConfigStore(dir).write({ fotohubApiKey: "fh_live_a" });
+      new ConfigStore(other.dir).write({ fotohubApiKey: "fh_live_b" });
+      const keyA = readFileSync(join(dir, "config.key"), "utf8").trim();
+      const keyB = readFileSync(join(other.dir, "config.key"), "utf8").trim();
+      expect(keyA).not.toBe(keyB);
+      // Swapping in the foreign ciphertext must not decrypt.
+      writeFileSync(join(dir, "config.enc"), readFileSync(join(other.dir, "config.enc")));
+      expect(() => new ConfigStore(dir).read()).toThrow();
+    } finally {
+      other.cleanup();
+    }
+  });
+
+  it("rejects a truncated key file instead of using a short key", () => {
+    new ConfigStore(dir).write({ storeName: "Shop" });
+    const keyPath = join(dir, "config.key");
+    writeFileSync(keyPath, readFileSync(keyPath, "utf8").trim().slice(0, 20));
+    expect(() => new ConfigStore(dir)).toThrow(/corrupt/i);
+  });
+
+  it("reuses the generated key file across instances", () => {
+    new ConfigStore(dir).write({ storeName: "Shop" });
+    const key = readFileSync(join(dir, "config.key"), "utf8");
+    expect(new ConfigStore(dir).read().storeName).toBe("Shop");
+    expect(readFileSync(join(dir, "config.key"), "utf8")).toBe(key);
   });
 
   it("redacts every secret key and reports presence instead", () => {

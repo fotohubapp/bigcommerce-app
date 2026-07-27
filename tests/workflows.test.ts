@@ -4,8 +4,9 @@
  * job-record persistence that makes a restart resumable, and batch rollup.
  */
 
-import { describe, expect, it, beforeEach } from "vitest";
+import { afterAll, describe, expect, it, beforeEach } from "vitest";
 import { Workflows, MAX_PRODUCTS_PER_WORKFLOW } from "../src/workflows";
+import { DraftStore } from "../src/draft-store";
 import { MAX_ITEMS_PER_JOB, stableIdempotencyKey } from "../src/bridge-client";
 import type { CommerceBridgeClient } from "../src/bridge-client";
 import {
@@ -20,6 +21,13 @@ import {
 } from "../src/types";
 import type { JobRecordStore } from "../src/workflows";
 import { FakeBigCommerce } from "./fake-bc";
+import { tempDir } from "./helpers";
+
+// Workflows falls back to `new DraftStore({ bc })`, whose index defaults to
+// `process.cwd()/.fotohub` — that would write a drafts-index.json into the
+// package root on every run. Every Workflows built here gets a temp-dir store.
+const tmp = tempDir();
+afterAll(() => tmp.cleanup());
 
 /** Scriptable stand-in for the commerce-bridge client. */
 class FakeBridge {
@@ -146,6 +154,7 @@ function setup(productCount: number, options: { withImages?: boolean } = {}): {
     bridge: bridge.asClient(),
     connectionId: "conn_1",
     jobStore,
+    drafts: new DraftStore({ bc: bc.asClient(), dataDir: tmp.dir }),
   });
   return { bc, bridge, jobStore, flows, ids };
 }
@@ -522,11 +531,13 @@ describe("Workflows resume after restart", () => {
     bridge.setState(jobId, { status: "completed", done_items: 3 });
 
     // A fresh Workflows instance, as after a process restart.
+    const freshBc = new FakeBigCommerce().asClient();
     const revived = new Workflows({
-      bc: new FakeBigCommerce().asClient(),
+      bc: freshBc,
       bridge: bridge.asClient(),
       connectionId: "conn_1",
       jobStore,
+      drafts: new DraftStore({ bc: freshBc, dataDir: tmp.dir }),
     });
     const handle = revived.handleForJob(jobId, "description");
     expect(handle.totalItems).toBe(3);

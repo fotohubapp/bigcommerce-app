@@ -53,7 +53,7 @@ Create one at [fotohub.app/dashboard/api](https://fotohub.app/dashboard/api). Ke
 | `BC_STORE_HASH` | yes¹ | — | BigCommerce store hash |
 | `BC_ACCESS_TOKEN` | yes¹ | — | Store API account access token |
 | `FOTOHUB_API_KEY` | yes¹ | — | `fh_live_*` / `fh_test_*` key |
-| `FOTOHUB_CONFIG_SECRET` | recommended | generated key file | Passphrase encrypting `.fotohub/config.enc`. Without it a random key is written to `.fotohub/config.key` (mode 0600) |
+| `FOTOHUB_CONFIG_SECRET` | recommended | generated key file | Passphrase encrypting `.fotohub/config.enc`, minimum 16 characters — a shorter value is rejected at boot rather than silently ignored. Leave it unset and a random per-install key is written to `.fotohub/config.key` (mode 0600) |
 | `PORT` | no | `8807` | Admin app port |
 | `HOST` | no | `127.0.0.1` | Bind address. Keep it on loopback and put a TLS proxy in front |
 | `PUBLIC_URL` | no | — | Externally reachable **https** base URL. Enables the bridge callback and BigCommerce webhooks |
@@ -66,11 +66,13 @@ Create one at [fotohub.app/dashboard/api](https://fotohub.app/dashboard/api). Ke
 
 ¹ Credentials entered through the connection wizard are stored encrypted and take precedence over the environment.
 
+Copy [`.env.example`](.env.example) to `.env` for the annotated list, or export directly:
+
 ```bash
 export BC_STORE_HASH=abc123
 export BC_ACCESS_TOKEN=your-bigcommerce-token
 export FOTOHUB_API_KEY=fh_live_...
-export FOTOHUB_CONFIG_SECRET=a-long-random-passphrase
+export FOTOHUB_CONFIG_SECRET=$(openssl rand -hex 32)
 ```
 
 ### 4. Install & run
@@ -248,7 +250,7 @@ The BigCommerce client reads `X-Rate-Limit-Requests-Left` and `X-Rate-Limit-Time
 ## Security notes
 
 - **Bind loopback.** The server defaults to `127.0.0.1`. Terminate TLS in a proxy; set `TRUST_PROXY=1` there so rate limiting sees the real client IP (otherwise `X-Forwarded-For` is ignored, since it is spoofable).
-- **Secrets at rest.** The FOTOhub key, BigCommerce token, `callback_secret` and hook secret are AES-256-GCM encrypted. Set `FOTOHUB_CONFIG_SECRET`; otherwise a random key file (mode 0600) sits beside the config. Secrets are never returned by any endpoint — only `has_*` booleans and a masked hint.
+- **Secrets at rest.** The FOTOhub key, BigCommerce token, `callback_secret` and hook secret are AES-256-GCM encrypted. Set `FOTOHUB_CONFIG_SECRET` (16+ chars, else the app refuses to start rather than downgrade quietly); otherwise a random per-install key file (mode 0600) sits beside the config. There is no default or built-in key anywhere — one shipped in this repository would be the same as storing the credentials in plain text. Secrets are never returned by any endpoint — only `has_*` booleans and a masked hint.
 - **CSRF.** Browser mutations need `X-CSRF-Token` (double-submit) and an allowlisted `Origin`/`Referer` host.
 - **Body limits.** 256 KB for JSON, 512 KB for webhooks, enforced while streaming so an oversized upload is never buffered.
 - **Rate limiting.** 60 mutations and 600 reads per IP per minute, on a bounded-memory counter.
@@ -261,13 +263,16 @@ The BigCommerce client reads `X-Rate-Limit-Requests-Left` and `X-Rate-Limit-Time
 ## Development
 
 ```bash
-npm run typecheck   # src + tests, strict
-npm test            # 434 unit tests, fully mocked, no network
-npm run verify      # typecheck + tests
+npm run typecheck      # src + tests, strict
+npm test               # 466 unit tests, fully mocked, no network
+npm run test:coverage  # same suite + v8 coverage, gated by thresholds
+npm run verify         # typecheck + tests
 npm run build
 ```
 
 Tests inject `fetchImpl`, `sleepImpl` and clocks throughout, so the suite is deterministic and runs in ~1.5s. `tests/helpers.ts` holds the scripted fetch stub; `tests/fake-bc.ts` an in-memory BigCommerce with fault injection.
+
+Coverage thresholds in `vitest.config.ts` sit just below the current measured numbers over `src/`, so a regression fails the run. Raise them as coverage grows; never lower one to make a build pass.
 
 ## AI assistant (MCP)
 

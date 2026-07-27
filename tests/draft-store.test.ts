@@ -170,6 +170,73 @@ describe("DraftStore.createDraftFromItem", () => {
     expect((await bc.listAllMetafields(1)).filter((m) => m.key.startsWith("draft_"))).toHaveLength(1);
   });
 
+  it("refreshes a pending draft in place when the item is redelivered with new output", async () => {
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    const refreshed = await store.createDraftFromItem(
+      "job_1",
+      "image_generate",
+      completedItem({
+        result: { image_urls: ["https://static.fotohub.app/gen/b.png"], text: { alt_text: "New" } },
+      })
+    );
+    expect(store.list({ status: "all" }).total).toBe(1);
+    expect(refreshed.images?.[0]!.url).toBe("https://static.fotohub.app/gen/b.png");
+    expect(refreshed.text?.alt_text).toBe("New");
+    // The redelivery replaces the proposal but keeps the original created_at,
+    // so the review queue does not reorder under a retry storm.
+    expect(refreshed.created_at).toBe(store.list({ status: "all" }).drafts[0]!.created_at);
+    expect(refreshed.updated_at).toBeTruthy();
+  });
+
+  it("keeps the before-snapshot from the first delivery on a redelivery", async () => {
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    // The live product changes between deliveries; the snapshot must still
+    // describe what the merchant would be overwriting when they first saw it.
+    await bc.asClient().updateProduct(1, { description: "Changed later" });
+    const again = await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    expect(again.before?.description).toBe("Original");
+  });
+
+  it("does not refetch the product on a deduped redelivery", async () => {
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    const before = bc.calls.filter((c) => c.startsWith("getProduct:")).length;
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    expect(bc.calls.filter((c) => c.startsWith("getProduct:")).length).toBe(before);
+  });
+
+  it("treats the same item id under a different job as the same draft", async () => {
+    // The bridge item id is the dedupe key on purpose: a resubmitted job that
+    // reuses an item id must not double-write the same product.
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    await store.createDraftFromItem("job_2", "image_generate", completedItem());
+    expect(store.list({ status: "all" }).total).toBe(1);
+  });
+
+  it("keeps the same item id on two products as two drafts", async () => {
+    bc.addProduct({ id: 2, description: "Second" });
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    await store.createDraftFromItem(
+      "job_1",
+      "image_generate",
+      completedItem({ external_id: "2" })
+    );
+    expect(store.list({ status: "all" }).total).toBe(2);
+  });
+
+  it("re-creates a draft whose metafield was deleted behind our back", async () => {
+    await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    const mf = (await bc.listAllMetafields(1)).find((m) => m.key.startsWith("draft_"))!;
+    await bc.asClient().deleteMetafield(1, mf.id);
+    const again = await store.createDraftFromItem("job_1", "image_generate", completedItem());
+    // A stale index entry must not make the draft permanently unreviewable: the
+    // dedupe has to notice the metafield is gone and write a fresh one.
+    expect(again.status).toBe("pending");
+    const remade = (await bc.listAllMetafields(1)).filter((m) => m.key.startsWith("draft_"));
+    expect(remade).toHaveLength(1);
+    expect(remade[0]!.id).not.toBe(mf.id);
+    expect(store.list({ status: "all" }).total).toBe(1);
+  });
+
   it("never reopens an already-approved draft", async () => {
     await store.createDraftFromItem("job_1", "image_generate", completedItem());
     await store.approveDraft(1, "item_1");

@@ -76,6 +76,80 @@ describe("AdaptiveRateLimiter", () => {
     expect(limiter.delayForNext()).toBe(0);
   });
 
+  it("does not throttle on a low quota when the reset header is absent", () => {
+    // Without a reset window there is nothing to spread the remaining requests
+    // over. Guessing a wait would stall bulk jobs on a proxy that strips the
+    // header; the 429 handler is the backstop instead.
+    const limiter = new AdaptiveRateLimiter(20, () => 0);
+    limiter.observe(headers({ "X-Rate-Limit-Requests-Left": "1" }));
+    expect(limiter.delayForNext()).toBe(0);
+    expect(limiter.snapshot()?.requestsLeft).toBe(1);
+    expect(limiter.snapshot()?.timeResetMs).toBeNull();
+  });
+
+  it("does not throttle when the reset header is unparseable", () => {
+    const limiter = new AdaptiveRateLimiter(20, () => 0);
+    limiter.observe(
+      headers({
+        "X-Rate-Limit-Requests-Left": "0",
+        "X-Rate-Limit-Time-Reset-Ms": "soon",
+      })
+    );
+    expect(limiter.snapshot()?.timeResetMs).toBeNull();
+    expect(limiter.delayForNext()).toBe(0);
+  });
+
+  it("does not throttle on an exhausted quota with a zero or negative reset", () => {
+    const limiter = new AdaptiveRateLimiter(20, () => 0);
+    // The window has already rolled over, so waiting would only lose time.
+    for (const timeResetMs of [0, -250]) {
+      expect(
+        limiter.computeDelay({
+          requestsLeft: 0,
+          timeResetMs,
+          quota: 150,
+          windowMs: 30_000,
+          observedAt: 0,
+        })
+      ).toBe(0);
+    }
+  });
+
+  it("treats a negative requestsLeft as exhausted", () => {
+    const limiter = new AdaptiveRateLimiter(20, () => 0);
+    expect(
+      limiter.computeDelay({
+        requestsLeft: -3,
+        timeResetMs: 5_000,
+        quota: 150,
+        windowMs: 30_000,
+        observedAt: 0,
+      })
+    ).toBe(5_000);
+  });
+
+  it("keeps an Infinity header value from becoming a delay", () => {
+    // Number("Infinity") parses, so the finite check is the only guard against
+    // an Infinity delay that would hang every later request forever.
+    const limiter = new AdaptiveRateLimiter(20, () => 0);
+    limiter.observe(
+      headers({
+        "X-Rate-Limit-Requests-Left": "1",
+        "X-Rate-Limit-Time-Reset-Ms": "Infinity",
+      })
+    );
+    expect(limiter.snapshot()?.timeResetMs).toBeNull();
+    expect(limiter.delayForNext()).toBe(0);
+  });
+
+  it("does not shorten an outstanding penalty when a healthy response arrives", () => {
+    let now = 0;
+    const limiter = new AdaptiveRateLimiter(20, () => now);
+    limiter.penalize(4_000);
+    limiter.observe(headers(rateHeaders(140, 25_000)));
+    expect(limiter.delayForNext()).toBe(4_000);
+  });
+
   it("decays the pending delay as the clock advances", () => {
     let now = 1_000;
     const limiter = new AdaptiveRateLimiter(20, () => now);
@@ -150,6 +224,40 @@ describe("BigCommerceClient request handling", () => {
     expect(waits.some((w) => w >= 1_000)).toBe(true);
     expect(client.stats.rateLimitHits).toBe(1);
     expect(client.stats.retries).toBe(1);
+  });
+
+  it("falls back to backoff on a 429 that carries no reset header", async () => {
+    const stub = new FetchStub()
+      .push({ status: 429, body: { title: "slow down" } })
+      .push({ body: { data: [], meta: { pagination: page(0) } } });
+    const { sleep, waits } = sleepSpy();
+    const client = new BigCommerceClient({
+      ...baseConfig,
+      fetchImpl: stub.fetch,
+      sleepImpl: sleep,
+    });
+
+    await client.getProducts();
+    expect(stub.calls).toHaveLength(2);
+    // No reset header means no computed window, so the retry must still wait —
+    // otherwise it hammers the store immediately and burns the retry budget.
+    expect(waits.some((w) => w > 0)).toBe(true);
+    expect(waits.every((w) => Number.isFinite(w))).toBe(true);
+    expect(client.stats.retries).toBe(1);
+  });
+
+  it("reports a finite retryAfterMs when a 429 has no reset header", async () => {
+    const stub = new FetchStub().setFallback({ status: 429, body: { title: "no" } });
+    const client = new BigCommerceClient({
+      ...baseConfig,
+      fetchImpl: stub.fetch,
+      sleepImpl: async () => undefined,
+      maxRetries: 1,
+    });
+    const error = (await client.getProducts().catch((e) => e)) as BigCommerceRateLimitError;
+    expect(error).toBeInstanceOf(BigCommerceRateLimitError);
+    expect(Number.isFinite(error.retryAfterMs)).toBe(true);
+    expect(error.retryAfterMs).toBeGreaterThan(0);
   });
 
   it("throws BigCommerceRateLimitError once retries are exhausted", async () => {

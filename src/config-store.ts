@@ -4,9 +4,15 @@
  * BigCommerce store-level API accounts have no app-scoped secret vault, so
  * the server persists secrets (FOTOhub API key, BC access token,
  * connection_id, callback_secret) in an AES-256-GCM encrypted file. The
- * encryption key is derived from FOTOHUB_CONFIG_SECRET (or, as a fallback,
- * a generated key file with 0600 permissions next to the config).
+ * encryption key is derived from FOTOHUB_CONFIG_SECRET, or — when that is
+ * absent — from a per-install random 32-byte key file (mode 0600) beside the
+ * config. There is deliberately no constant/default key anywhere: a shared
+ * default shipped in this repository would be equivalent to storing every
+ * merchant's token in plain text.
  */
+
+/** Shortest FOTOHUB_CONFIG_SECRET accepted as a key-derivation input. */
+export const MIN_CONFIG_SECRET_LENGTH = 16;
 
 import {
   createCipheriv,
@@ -93,12 +99,33 @@ export class ConfigStore {
 
   private loadKey(dataDir: string): Buffer {
     const envSecret = process.env["FOTOHUB_CONFIG_SECRET"];
-    if (envSecret && envSecret.length >= 16) {
+    if (envSecret !== undefined && envSecret.trim().length > 0) {
+      // Refuse a set-but-weak secret rather than quietly falling back to the
+      // key file: an operator who set the variable believes it is protecting
+      // the store, and a silent downgrade hides that it is not.
+      if (envSecret.trim().length < MIN_CONFIG_SECRET_LENGTH) {
+        throw new Error(
+          `FOTOHUB_CONFIG_SECRET must be at least ${MIN_CONFIG_SECRET_LENGTH} characters ` +
+            "(it encrypts the stored BigCommerce token and FOTOhub API key). " +
+            "Generate one with: openssl rand -hex 32 — or unset it to use the " +
+            "per-install key file in the data directory."
+        );
+      }
       return scryptSync(envSecret, "fotohub-bigcommerce", 32);
     }
     const keyPath = join(dataDir, "config.key");
     if (existsSync(keyPath)) {
-      return Buffer.from(readFileSync(keyPath, "utf8").trim(), "hex");
+      // Buffer.from(..., "hex") drops invalid trailing input silently, so a
+      // truncated key file would otherwise yield a short (weaker) key or an
+      // opaque "Invalid key length" from createCipheriv much later.
+      const key = Buffer.from(readFileSync(keyPath, "utf8").trim(), "hex");
+      if (key.length !== 32) {
+        throw new Error(
+          `Encryption key file ${keyPath} is corrupt (expected 64 hex characters). ` +
+            "Restore it from backup, or delete it and re-enter the credentials."
+        );
+      }
+      return key;
     }
     mkdirSync(dataDir, { recursive: true });
     const key = randomBytes(32);

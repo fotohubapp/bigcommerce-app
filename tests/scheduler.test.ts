@@ -366,6 +366,75 @@ describe("Scheduler run and credit cap", () => {
     expect(h.store.records[0]!.lastRunDetail).toContain("balance 10 credits");
   });
 
+  it("submits exactly the number of items the cap pays for, with none left over", async () => {
+    // 100-credit cap at 25 credits/item is exactly 4 items: an off-by-one here
+    // is a real overspend, not a rounding detail.
+    h.setCandidates([1, 2, 3, 4, 5]);
+    h.setCost(25, 10_000);
+    const result = await h.scheduler.runNow(id);
+    expect(result.submitted).toBe(4);
+    expect(result.estimated_credits).toBe(100);
+  });
+
+  it("rounds a fractional per-item cost down rather than spending over the cap", async () => {
+    h.setCandidates(Array.from({ length: 20 }, (_, i) => i + 1));
+    // 100 / 30 = 3.33 items -> 3, because a 4th would cost 120.
+    h.setCost(30, 10_000);
+    const result = await h.scheduler.runNow(id);
+    expect(result.submitted).toBe(3);
+    expect(result.estimated_credits!).toBeLessThanOrEqual(100);
+  });
+
+  it("treats a zero per-item estimate as one credit instead of dividing by zero", async () => {
+    h.setCandidates([1, 2, 3]);
+    // A 0 would make floor(cap/perItem) Infinity and the batch unbounded.
+    h.setCost(0, 10_000);
+    const result = await h.scheduler.runNow(id);
+    expect(result.status).toBe("ok");
+    expect(result.submitted).toBe(3);
+    expect(h.estimates[0]!.num_items).toBe(3);
+  });
+
+  it("caps against the clamped stored value, not the raw one the caller asked for", async () => {
+    h.scheduler.update(id, { creditCapPerRun: 10_000_000 });
+    h.setCandidates(Array.from({ length: 40 }, (_, i) => i + 1));
+    h.setCost(MAX_CREDIT_CAP_PER_RUN / 10, 10_000_000);
+    const result = await h.scheduler.runNow(id);
+    // MAX cap / (MAX/10) = 10 items, regardless of the oversized request.
+    expect(result.submitted).toBe(10);
+  });
+
+  it("applies the default cap when the stored record carries no cap", async () => {
+    // A record written by an older version has no creditCapPerRun; it must not
+    // become an uncapped run.
+    h.store.records = h.store.records.map((r) => {
+      const { creditCapPerRun: _dropped, ...rest } = r;
+      return rest as ScheduleRecord;
+    });
+    h.setCandidates(Array.from({ length: 100 }, (_, i) => i + 1));
+    h.setCost(20, 1_000_000);
+    const result = await h.scheduler.runNow(id);
+    expect(result.submitted).toBe(DEFAULT_CREDIT_CAP_PER_RUN / 20);
+    expect(result.status).toBe("capped");
+  });
+
+  it("counts only the submitted items against the estimate, not every candidate", async () => {
+    h.setCandidates(Array.from({ length: 50 }, (_, i) => i + 1));
+    h.setCost(10, 10_000);
+    const result = await h.scheduler.runNow(id);
+    // The estimate is asked about the full candidate set (to learn the unit
+    // price), but the spend recorded is for the trimmed batch only.
+    expect(h.estimates[0]!.num_items).toBe(50);
+    expect(h.store.records[0]!.totalCreditsSpent).toBe(100);
+  });
+
+  it("does not add to the credit total on a capped no-submit run", async () => {
+    h.setCandidates([1]);
+    h.setCost(500, 10_000);
+    await h.scheduler.runNow(id);
+    expect(h.store.records[0]!.totalCreditsSpent).toBe(0);
+  });
+
   it("records a scan failure without submitting", async () => {
     h.failScan("catalog unavailable");
     const result = await h.scheduler.runNow(id);
